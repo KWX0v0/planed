@@ -1,0 +1,136 @@
+/* ==========================================
+   赛博朋克主题 — 合并版
+   原三个文件 (461+727+1230=2418行) 合并优化
+   通过 data-theme-intensity 控制强度层级
+   ========================================== */
+
+/* ====== 基础变量 ====== */
+.theme-cyber,
+[data-theme="cyber"] {
+  --color-bg: #0a0e17;
+  --color-surface: #111827;
+  --color-surface-hover: #1e293b;
+  --color-border: #1e3a5f;
+  --color-border-light: #1a2744;
+  --color-text: #e2e8f0;
+  --color-text-secondary: #94a3b8;
+  --color-text-muted: #64748b;
+  --color-primary: #00f0ff;
+  --color-primary-light: #00d4e6;
+  --color-primary-dark: #00b8cc;
+  --color-primary-bg: rgba(0,240,255,0.08);
+  --color-danger: #ff006e;
+  --color-danger-bg: rgba(255,0,110,0.1);
+  --color-warning: #ffbe0b;
+  --color-warning-bg: rgba(255,190,11,0.1);
+  --color-success: #00ff88;
+  --color-success-bg: rgba(0,255,136,0.1);
+  --color-info: #6366f1;
+  --color-info-bg: rgba(99,102,241,0.1);
+  --shadow-sm: 0 0 10px rgba(0,240,255,0.1);
+  --shadow-md: 0 0 20px rgba(0,240,255,0.15);
+  --shadow-lg: 0 0 30px rgba(0,240,255,0.2);
+}
+
+/* ====== 基础背景效果 ====== */
+.theme-cyber::before,
+[data-theme="cyber"]::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: 
+    linear-gradient(rgba(0,240,255,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,240,255,0.04) 1px, transparent 1px);
+  background-size: 50px 50px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.theme-cyber::after,
+[data-theme="cyber"]::after {
+  content: '';
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,240,255,0.02) 2px,
+    rgba(0,240,255,0.02) 4px
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ====== 增强强度 (enhanced) ====== */
+[data-theme-intensity="enhanced"] .theme-cyber::before,
+.theme-cyber[data-theme-intensity="enhanced"]::before,
+[data-theme="cyber"][data-theme-intensity="enhanced"]::before {
+  background: 
+    linear-gradient(rgba(0,240,255,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,240,255,0.04) 1px, transparent 1px);
+  background-size: 50px 50px;
+  animation: gridPulse 4s ease-in-out infinite;
+}
+
+@keyframes gridPulse {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+/* ====== 终极强度 (ultimate) ====== */
+[data-theme-intensity="ultimate"] .theme-cyber::before,
+.theme-cyber[data-theme-intensity="ultimate"]::before,
+[data-theme="cyber"][data-theme-intensity="ultimate"]::before {
+  background:
+    linear-gradient(rgba(0,240,255,0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,240,255,0.06) 1px, transparent 1px),
+    linear-gradient(rgba(138,43,226,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(138,43,226,0.03) 1px, transparent 1px);
+  background-size: 30px 30px, 30px 30px, 90px 90px, 90px 90px;
+  animation: gridPulseUltimate 3s ease-in-out infinite;
+}
+
+@keyframes gridPulseUltimate {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
+}
+
+/* ====== 增强版发光效果 ====== */
+[data-theme-intensity="enhanced"] .card,
+[data-theme-intensity="ultimate"] .card,
+.theme-cyber[data-theme-intensity="enhanced"] .card,
+.theme-cyber[data-theme-intensity="ultimate"] .card {
+  border-color: rgba(0,240,255,0.15);
+  box-shadow: 0 0 15px rgba(0,240,255,0.08);
+}
+
+[data-theme-intensity="enhanced"] .card:hover,
+[data-theme-intensity="ultimate"] .card:hover {
+  border-color: rgba(0,240,255,0.3);
+  box-shadow: 0 0 25px rgba(0,240,255,0.15);
+}
+
+/* ====== 终极版按钮发光 ====== */
+[data-theme-intensity="ultimate"] .btn-confirm,
+.theme-cyber[data-theme-intensity="ultimate"] .btn-confirm {
+  box-shadow: 0 0 20px rgba(0,240,255,0.3);
+}
+
+[data-theme-intensity="ultimate"] .btn-confirm:hover {
+  box-shadow: 0 0 30px rgba(0,240,255,0.5);
+}
+
+/* ====== 滚动条赛博主题 ====== */
+.theme-cyber ::-webkit-scrollbar-thumb,
+[data-theme="cyber"] ::-webkit-scrollbar-thumb {
+  background: rgba(0,240,255,0.3);
+  border-radius: 4px;
+}
+
+.theme-cyber ::-webkit-scrollbar-thumb:hover,
+[data-theme="cyber"] ::-webkit-scrollbar-thumb:hover {
+  background: rgba(0,240,255,0.5);
+}

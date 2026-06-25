@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>吉祥物方案展示 · 每日计划</title>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --border: #e8eaed;
+      --text: #1a1a1a;
+      --text-secondary: #6b6b6b;
+      --text-muted: #9ca3af;
+      --primary: #5e6ad2;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-hover: 0 8px 24px rgba(0,0,0,0.08), 0 4px 8px rgba(0,0,0,0.06);
+      --font: 'PingFang SC', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+    }
+    
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+    
+    /* 头部 */
+    .showcase-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 32px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow);
+    }
+    .showcase-header h1 {
+      font-size: 24px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--primary), #8b5cf6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .showcase-header p {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+    
+    /* 主容器 */
+    .showcase-main {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 40px 24px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 28px;
+    }
+    
+    /* 方案卡片 */
+    .mascot-card {
+      background: var(--surface);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: all 0.3s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .mascot-card:hover {
+      box-shadow: var(--shadow-hover);
+      transform: translateY(-4px);
+    }
+    
+    /* 卡片头部 - 图片区 */
+    .card-visual {
+      position: relative;
+      background: linear-gradient(135deg, #f8f9fb 0%, #f0f0f5 50%, #f8f9fb 100%);
+      padding: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 320px;
+      overflow: hidden;
+    }
+    .card-visual::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(94,106,210,0.04) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .card-visual img {
+      max-width: 100%;
+      max-height: 280px;
+      object-fit: contain;
+      position: relative;
+      z-index: 1;
+      transition: transform 0.3s ease;
+    }
+    .mascot-card:hover .card-visual img {
+      transform: scale(1.05);
+    }
+    
+    /* 编号徽章 */
+    .card-badge {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      z-index: 2;
+    }
+    .badge-a { background: linear-gradient(135deg, #1a1a2e, #4a90d9); color: #fff; }
+    .badge-b { background: linear-gradient(135deg, #ea580c, #fbbf24); color: #fff; }
+    .badge-c { background: linear-gradient(135deg, #7c3aed, #a855f7); color: #fff; }
+    .badge-d { background: linear-gradient(135deg, #ec4899, #fbcfe8); color: #fff; }
+    .badge-e { background: linear-gradient(135deg, #38bdf8, #e0f2fe); color: #1e293b; }
+    
+    /* 推荐标签 */
+    .card-recommend {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+      z-index: 2;
+      box-shadow: 0 2px 8px rgba(245,158,11,0.3);
+    }
+    
+    /* 卡片信息区 */
+    .card-info {
+      padding: 20px 24px 24px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .card-emoji {
+      font-size: 28px;
+      line-height: 1;
+    }
+    .card-name {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .card-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+    
+    /* 配色条 */
+    .color-palette {
+      display: flex;
+      gap: 6px;
+      margin: 4px 0;
+    }
+    .color-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid rgba(0,0,0,0.08);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      transition: transform 0.2s;
+    }
+    .color-dot:hover {
+      transform: scale(1.3);
+      z-index: 1;
+    }
+    
+    /* 特征标签 */
+    .trait-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .trait-tag {
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 12px;
+      background: #f0f0f5;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+    
+    /* 描述 */
+    .card-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+    
+    /* 评分 */
+    .rating-row {
+      display: flex;
+      gap: 16px;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .rating-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .stars {
+      color: #f59e0b;
+      letter-spacing: 1px;
+    }
+    
+    /* 页脚 */
+    .showcase-footer {
+      text-align: center;
+      padding: 40px 24px 60px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+    .showcase-footer .note {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: inline-block;
+      padding: 12px 24px;
+      box-shadow: var(--shadow);
+    }
+    
+    /* 响应式 */
+    @media (max-width: 768px) {
+      .showcase-main {
+        grid-template-columns: 1fr;
+        padding: 20px 16px;
+      }
+      .card-visual {
+        min-height: 260px;
+        padding: 24px;
+      }
+      .card-visual img {
+        max-height: 220px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="showcase-header">
+    <h1>🎀 吉祥物设计方案展示</h1>
+    <p>动物娘化系列 · 5个方案供选择 · 确定后实装到每日计划系统</p>
+  </header>
+
+  <main class="showcase-main">
+
+    <!-- 方案 A: 企鹅娘 -->
+    <div class="mascot-card" id="card-a">
+      <div class="card-visual">
+        <span class="card-badge badge-a">A</span>
+        <span class="card-recommend">⭐ 推荐</span>
+        <img src="mascot-previews/A_super_cute_chibi_penguin_gir_2026-06-25T20-54-13.png" alt="企鹅娘·小冰">
+      </div>
+      <div class="card-info">
+        <div class="card-title-row">
+          <span class="card-emoji">🐧</span>
+          <div>
+            <div class="card-name">企鹅娘 · 小冰</div>
+            <div class="card-subtitle">Kori · こり</div>
+          </div>
+        </div>
+        <div class="color-palette">
+          <span class="color-dot" style="background:#1a1a2e" title="深蓝"></span>
+          <span class="color-dot" style="background:#ffffff" title="纯白"></span>
+          <span class="color-dot" style="background:#ffb347" title="暖橙"></span>
+          <span class="color-dot" style="background:#ff6b9d" title="樱花粉"></span>
+          <span class="color-dot" style="background:#4a90d9" title="天蓝"></span>
+        </div>
+        <div class="trait-tags">
+          <span class="trait-tag">🐧 企鹅羽衣披风</span>
+          <span class="trait-tag">💙 星光大眼</span>
+          <span class="trait-tag">🎀 橙色蝴蝶结</span>
+          <span class="trait-tag">🦶 橙色脚蹼</span>
+          <span class="trait-tag">💤 夏天犯困</span>
+        </div>
+        <p class="card-desc">
+          经典企鹅配色，圆润可爱的身材搭配深蓝羽衣披风。认真但有点笨拙的性格，冬天活跃夏天犯困。辨识度最高，最接近「咕咕嘎嘎AI企鹅娘」的风格。
+        </p>
+        <div class="rating-row">
+          <span class="rating-item">可爱度 <span class="stars">★★★★★</span></span>
+          <span class="rating-item">辨识度 <span class="stars">★★★★★</span></span>
+          <span class="rating-item">动效 <span class="stars">★★★★</span></span>
+          <span class="rating-item">难度 <span class="stars">★★★</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 方案 B: 小狐娘 -->
+    <div class="mascot-card" id="card-b">
+      <div class="card-visual">
+        <span class="card-badge badge-b">B</span>
+        <img src="mascot-previews/A_super_cute_chibi_fox_girl_ma_2026-06-25T20-54-39.png" alt="小狐娘·焰">
+      </div>
+      <div class="card-info">
+        <div class="card-title-row">
+          <span class="card-emoji">🦊</span>
+          <div>
+            <div class="card-name">小狐娘 · 焰</div>
+            <div class="card-subtitle">Homura · ほむら</div>
+          </div>
+        </div>
+        <div class="color-palette">
+          <span class="color-dot" style="background:#ea580c" title="赤橙"></span>
+          <span class="color-dot" style="background:#fff7ed" title="奶油"></span>
+          <span class="color-dot" style="background:#fbbf24" title="金色"></span>
+          <span class="color-dot" style="background:#dc2626" title="深红"></span>
+          <span class="color-dot" style="background:#92400e" title="棕褐"></span>
+        </div>
+        <div class="trait-tags">
+          <span class="trait-tag">🦊 蓬松大尾</span>
+          <span class="trait-tag">⛩️ 巫女服</span>
+          <span class="trait-tag">🔔 铃铛腰带</span>
+          <span class="trait-tag">👁️ 狡黠笑容</span>
+          <span class="trait-tag">🔥 火焰纹袖</span>
+        </div>
+        <p class="card-desc">
+          机灵调皮的小狐娘，尖尖狐耳会随情绪转动。红白巫女服改良版搭配火焰纹袖口，腰系金色铃铛。动画表现力最强——耳朵和尾巴可以做丰富的表情动画。
+        </p>
+        <div class="rating-row">
+          <span class="rating-item">可爱度 <span class="stars">★★★★</span></span>
+          <span class="rating-item">辨识度 <span class="stars">★★★★</span></span>
+          <span class="rating-item">动效 <span class="stars">★★★★★</span></span>
+          <span class="rating-item">难度 <span class="stars">★★★★</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 方案 C: 猫娘 -->
+    <div class="mascot-card" id="card-c">
+      <div class="card-visual">
+        <span class="card-badge badge-c">C</span>
+        <img src="mascot-previews/A_super_cute_chibi_cat_girl_ma_2026-06-25T20-55-10.png" alt="猫娘·小夜">
+      </div>
+      <div class="card-info">
+        <div class="card-title-row">
+          <span class="card-emoji">🐱</span>
+          <div>
+            <div class="card-name">猫娘 · 小夜</div>
+            <div class="card-subtitle">Saya · さや</div>
+          </div>
+        </div>
+        <div class="color-palette">
+          <span class="color-dot" style="background:#7c3aed" title="紫罗兰"></span>
+          <span class="color-dot" style="background:#1e1b4b" title="深紫"></span>
+          <span class="color-dot" style="background:#fbbf24" title="金色"></span>
+          <span class="color-dot" style="background:#a855f7" title="淡紫"></span>
+          <span class="color-dot" style="background:#fdf2f8" title="浅粉"></span>
+        </div>
+        <div class="trait-tags">
+          <span class="trait-tag">👁️ 异色瞳</span>
+          <span class="trait-tag">🌙 哥特洛丽塔</span>
+          <span class="trait-tag">🐾 灵活长尾</span>
+          <span class="trait-tag">🎑 月亮胸针</span>
+          <span class="trait-tag">😴 慵懒系</span>
+        </div>
+        <p class="card-desc">
+          慵懒系猫娘，左金右紫的异色瞳辨识度极高。哥特洛丽塔风连衣裙搭配月亮胸针，看似冷漠其实很黏人。与暗色/赛博朋克主题天然契合，反差萌十足。
+        </p>
+        <div class="rating-row">
+          <span class="rating-item">可爱度 <span class="stars">★★★★</span></span>
+          <span class="rating-item">辨识度 <span class="stars">★★★★★</span></span>
+          <span class="rating-item">动效 <span class="stars">★★★★★</span></span>
+          <span class="rating-item">难度 <span class="stars">★★★★</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 方案 D: 兔娘 -->
+    <div class="mascot-card" id="card-d">
+      <div class="card-visual">
+        <span class="card-badge badge-d">D</span>
+        <img src="mascot-previews/A_super_cute_chibi_rabbit_girl_2026-06-25T20-55-39.png" alt="兔娘·棉花">
+      </div>
+      <div class="card-info">
+        <div class="card-title-row">
+          <span class="card-emoji">🐰</span>
+          <div>
+            <div class="card-name">兔娘 · 棉花</div>
+            <div class="card-subtitle">Mianhua · みんふぁ</div>
+          </div>
+        </div>
+        <div class="color-palette">
+          <span class="color-dot" style="background:#fdf2f8" title="浅粉"></span>
+          <span class="color-dot" style="background:#ec4899" title="樱花粉"></span>
+          <span class="color-dot" style="background:#fbcfe8" title="淡粉"></span>
+          <span class="color-dot" style="background:#be185d" title="深粉"></span>
+          <span class="color-dot" style="background:#ffffff" title="纯白"></span>
+        </div>
+        <div class="trait-tags">
+          <span class="trait-tag">🐰 超长垂耳</span>
+          <span class="trait-tag">💗 蓬蓬裙</span>
+          <span class="trait-tag">🎀 大蝴蝶结</span>
+          <span class="trait-tag">☁️ 棉花糖尾巴</span>
+          <span class="trait-tag">😳 胆小害羞</span>
+        </div>
+        <p class="card-desc">
+          最软萌的方案！纯白+樱花粉配色，超长垂耳可以打结比心。圆溜溜的红色大眼睛，蓬松的脸颊毛，背后的大蝴蝶结。适合治愈系场景，垂耳互动性极强。
+        </p>
+        <div class="rating-row">
+          <span class="rating-item">可爱度 <span class="stars">★★★★★</span></span>
+          <span class="rating-item">辨识度 <span class="stars">★★★★</span></span>
+          <span class="rating-item">动效 <span class="stars">★★★★★</span></span>
+          <span class="rating-item">难度 <span class="stars">★★★</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 方案 E: 白熊娘 -->
+    <div class="mascot-card" id="card-e">
+      <div class="card-visual">
+        <span class="card-badge badge-e">E</span>
+        <img src="mascot-previews/A_super_cute_chibi_polar_bear__2026-06-25T20-56-10.png" alt="白熊娘·诺诺">
+      </div>
+      <div class="card-info">
+        <div class="card-title-row">
+          <span class="card-emoji">🐻‍❄️</span>
+          <div>
+            <div class="card-name">白熊娘 · 诺诺</div>
+            <div class="card-subtitle">Nono · のの</div>
+          </div>
+        </div>
+        <div class="color-palette">
+          <span class="color-dot" style="background:#ffffff" title="纯白"></span>
+          <span class="color-dot" style="background:#e0f2fe" title="冰蓝"></span>
+          <span class="color-dot" style="background:#38bdf8" title="天蓝"></span>
+          <span class="color-dot" style="background:#a855f7" title="紫色"></span>
+          <span class="color-dot" style="background:#10b981" title="翠绿"></span>
+        </div>
+        <div class="trait-tags">
+          <span class="trait-tag">🐻‍❄️ 圆滚滚身材</span>
+          <span class="trait-tag">🧣 极光渐变围巾</span>
+          <span class="trait-tag">🐾 熊掌手套</span>
+          <span class="trait-tag">🐟 小鱼干</span>
+          <span class="trait-tag">😊 天然呆</span>
+        </div>
+        <p class="card-desc">
+          微胖白熊娘，纯白+冰蓝配色看起来蓬松柔软。极光渐变围巾（绿→紫）是视觉亮点。天然呆性格，反应慢半拍但力气很大，是团队的守护者角色。
+        </p>
+        <div class="rating-row">
+          <span class="rating-item">可爱度 <span class="stars">★★★★</span></span>
+          <span class="rating-item">辨识度 <span class="stars">★★★★</span></span>
+          <span class="rating-item">动效 <span class="stars">★★★</span></span>
+          <span class="rating-item">难度 <span class="stars">★★★</span></span>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="showcase-footer">
+    <div class="note">
+      💡 <strong>提示</strong>：以上为 AI 生成的视觉概念图。确定方案后，将用纯 CSS 实现完整的吉祥物组件，<br>
+      包括呼吸动画、眨眼、对话气泡、皮肤切换等功能。请告诉我你的选择！
+    </div>
+  </footer>
+
+</body>
+</html>

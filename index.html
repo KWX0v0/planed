@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>每日计划</title>
+  <link rel="stylesheet" href="css/style.css">
+  <!-- <link rel="stylesheet" href="css/theme-cyber-ultimate.css"> -->
+</head>
+<body>
+  <!-- ====== 顶部栏 ====== -->
+  <header class="app-header">
+    <div class="header-left">
+      <span class="logo">📋</span>
+      <h1 class="app-title">每日计划</h1>
+    </div>
+    <div class="header-center">
+      <span class="current-date" id="currentDate"></span>
+    </div>
+    <div class="header-right">
+      <div class="points-display" id="pointsDisplay">
+        <span class="coin-icon">✦</span>
+        <span class="points-value" id="pointsValue">0</span>
+        <span class="points-label">积分</span>
+      </div>
+      <button class="btn btn-lottery" id="lotteryBtn">
+        🎰 抽奖
+      </button>
+      <button class="btn btn-shop" id="shopBtn">
+        🛒 商城
+      </button>
+      <button class="btn btn-style" id="styleSwitcherBtn">
+        🎨 样式
+      </button>
+    </div>
+  </header>
+
+  <!-- ====== 主体三栏 ====== -->
+  <main class="app-main">
+    <!-- 左栏：日历 + 筛选 -->
+    <aside class="sidebar sidebar-left">
+      <!-- 日历 -->
+      <div class="calendar-card card">
+        <div class="calendar-header">
+          <button class="cal-nav-btn" id="prevMonth">‹</button>
+          <span class="cal-title" id="calTitle"></span>
+          <button class="cal-nav-btn" id="nextMonth">›</button>
+        </div>
+        <div class="calendar-weekdays">
+          <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+        </div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+      </div>
+
+      <!-- 筛选器 -->
+      <div class="filter-card card">
+        <h3 class="filter-title">筛选</h3>
+        <div class="filter-group">
+          <p class="filter-label">优先级</p>
+          <div class="filter-chips" id="priorityFilters">
+            <button class="filter-chip-btn active" data-filter="all"><span class="chip-color" style="background:#6b7280"></span>全部</button>
+            <button class="filter-chip-btn" data-filter="high"><span class="chip-color" style="background:#ef4444"></span>高</button>
+            <button class="filter-chip-btn" data-filter="medium"><span class="chip-color" style="background:#f59e0b"></span>中</button>
+            <button class="filter-chip-btn" data-filter="low"><span class="chip-color" style="background:#3b82f6"></span>低</button>
+          </div>
+        </div>
+        <div class="filter-group">
+          <p class="filter-label">分类</p>
+          <div class="filter-chips" id="categoryFilters">
+            <button class="filter-chip-btn active" data-filter="all"><span class="chip-color" style="background:#6b7280"></span>全部</button>
+            <button class="filter-chip-btn" data-filter="work"><span class="chip-color" style="background:#6366f1"></span>工作</button>
+            <button class="filter-chip-btn" data-filter="life"><span class="chip-color" style="background:#10b981"></span>生活</button>
+            <button class="filter-chip-btn" data-filter="study"><span class="chip-color" style="background:#8b5cf6"></span>学习</button>
+            <button class="filter-chip-btn" data-filter="health"><span class="chip-color" style="background:#ec4899"></span>健康</button>
+            <button class="filter-chip-btn" data-filter="play"><span class="chip-color" style="background:#f97316"></span>娱乐</button>
+            <button class="filter-chip-btn" data-filter="other"><span class="chip-color" style="background:#9ca3af"></span>其他</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 中栏：任务列表 -->
+    <section class="task-section">
+      <div class="task-header">
+        <h2 class="task-date-title" id="taskDateTitle">今日任务</h2>
+        <span class="task-count" id="taskCount">0/0</span>
+      </div>
+      <div class="progress-bar-wrapper">
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+        </div>
+        <span class="progress-text" id="progressText">0%</span>
+      </div>
+      <div class="section-actions">
+        <button class="btn btn-add" id="addTaskBtn">+ 添加计划</button>
+        <button class="btn btn-weekly" id="weeklyBtn">♻️ 周计划</button>
+      </div>
+      <div class="time-hint" id="timeHint" style="display:none"></div>
+      <div class="task-list" id="taskList"></div>
+      <div class="empty-state" id="emptyState" style="display:none">
+        <div class="empty-illustration">
+          <span class="empty-illustration-icon">📋</span>
+          <div class="empty-illustration-dots">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+        <p class="empty-title">还没有计划</p>
+        <p class="empty-desc">点击下方按钮，开始规划你的一天</p>
+        <div class="empty-actions">
+          <button class="btn btn-add" id="emptyAddBtn">+ 添加计划</button>
+          <button class="btn btn-ghost" id="loadDemoBtn" style="display:none">📊 加载示例数据</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右栏：统计 + 抽奖 -->
+    <aside class="sidebar sidebar-right">
+      <!-- 今日完成率 -->
+      <div class="stats-card card">
+        <h3 class="stats-title">今日完成率</h3>
+        <div class="ring-progress-wrapper">
+          <svg class="ring-progress" viewBox="0 0 120 120">
+            <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
+            <circle class="ring-fill" id="ringFill" cx="60" cy="60" r="52"></circle>
+          </svg>
+          <div class="ring-text" id="ringText">0%</div>
+        </div>
+      </div>
+
+      <!-- 本周柱状图 -->
+      <div class="stats-card card">
+        <h3 class="stats-title">本周完成</h3>
+        <div class="bar-chart" id="barChart"></div>
+      </div>
+
+      <!-- 分类分布 -->
+      <div class="stats-card card">
+        <h3 class="stats-title">分类分布</h3>
+        <div class="pie-wrapper">
+          <svg class="pie-chart" id="pieChart" viewBox="0 0 120 120"></svg>
+          <div class="pie-legend" id="pieLegend"></div>
+        </div>
+      </div>
+
+      <!-- 连续打卡 -->
+      <div class="stats-card card streak-card">
+        <div class="streak-icon">🔥</div>
+        <div class="streak-info">
+          <span class="streak-value" id="streakValue">0</span>
+          <span class="streak-label">连续打卡天数</span>
+        </div>
+      </div>
+
+      <!-- 抽奖入口 -->
+      <div class="lottery-card card">
+        <h3 class="stats-title">🎴 幸运抽卡</h3>
+        <p class="lottery-desc">消耗 50 积分抽一次大奖</p>
+        <button class="btn btn-spin" id="spinBtn">开始抽卡</button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ====== 添加/编辑任务模态框 ====== -->
+  <div class="modal-overlay" id="taskModal" style="display:none">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">添加计划</h3>
+        <button class="modal-close" id="modalClose">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>任务标题</label>
+          <input type="text" id="taskTitle" placeholder="输入任务标题..." maxlength="100">
+        </div>
+        <div class="form-group">
+          <label>备注（可选）</label>
+          <textarea id="taskDesc" placeholder="补充说明..." rows="2" maxlength="200"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>日期</label>
+            <input type="date" id="taskDate">
+          </div>
+          <div class="form-group">
+            <label>优先级</label>
+            <select id="taskPriority">
+              <option value="high">高</option>
+              <option value="medium" selected>中</option>
+              <option value="low">低</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>分类</label>
+            <select id="taskCategory">
+              <option value="work">工作</option>
+              <option value="life">生活</option>
+              <option value="study">学习</option>
+              <option value="health">健康</option>
+              <option value="other">其他</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-cancel" id="modalCancel">取消</button>
+        <button class="btn btn-confirm" id="modalConfirm">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== 抽卡模态框 ====== -->
+  <div class="modal-overlay" id="lotteryModal" style="display:none">
+    <div class="modal gacha-modal">
+      <div class="modal-header">
+        <h3>🎴 幸运抽卡</h3>
+        <div class="header-actions">
+          <button class="btn btn-sm btn-manage-prizes" id="managePrizesBtn">⚙️ 奖品</button>
+          <button class="modal-close" id="lotteryClose">✕</button>
+        </div>
+      </div>
+      <div class="modal-body gacha-body">
+        <!-- 抽卡区域 -->
+        <div class="gacha-stage" id="gachaStage">
+          <p class="gacha-hint" id="gachaHint">选择一张卡牌，揭晓你的奖励</p>
+          <div class="gacha-cards" id="gachaCards"></div>
+        </div>
+        <!-- 抽卡结果 -->
+        <div class="gacha-result" id="gachaResult" style="display:none">
+          <div class="result-card-wrapper" id="resultCardWrapper"></div>
+          <div class="result-info" id="resultInfo"></div>
+        </div>
+        <p class="lottery-cost">当前积分：<span id="lotteryPoints">0</span> · 每次消耗 50 积分</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-cancel" id="lotteryCancel">关闭</button>
+        <button class="btn btn-confirm btn-spin-modal" id="drawAgainBtn" style="display:none">再抽一次 (50积分)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== 奖品管理模态框 ====== -->
+  <div class="modal-overlay" id="prizeModal" style="display:none">
+    <div class="modal prize-manage-modal">
+      <div class="modal-header">
+        <h3>⚙️ 奖品管理</h3>
+        <div class="header-actions">
+          <button class="btn btn-sm btn-reset-prizes" id="resetPrizesBtn">恢复默认</button>
+          <button class="modal-close" id="prizeModalClose">✕</button>
+        </div>
+      </div>
+      <div class="modal-body prize-manage-body">
+        <div class="prize-list" id="prizeList"></div>
+        <button class="btn btn-add-prize" id="addPrizeBtn">+ 添加奖品</button>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-confirm" id="prizeModalDone">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== 奖品编辑模态框 ====== -->
+  <div class="modal-overlay" id="prizeEditModal" style="display:none">
+    <div class="modal prize-edit-modal">
+      <div class="modal-header">
+        <h3 id="prizeEditTitle">添加奖品</h3>
+        <button class="modal-close" id="prizeEditClose">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label>奖品名称</label>
+            <input type="text" id="prizeName" placeholder="如：积分+50" maxlength="20">
+          </div>
+          <div class="form-group">
+            <label>获得积分</label>
+            <input type="number" id="prizePoints" value="0" min="0" max="9999">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>稀有度</label>
+            <select id="prizeRarity">
+              <option value="common">普通</option>
+              <option value="uncommon">稀有</option>
+              <option value="rare">精良</option>
+              <option value="epic">史诗</option>
+              <option value="legendary">传说</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Emoji 表情</label>
+            <input type="text" id="prizeEmoji" placeholder="🎉" maxlength="4">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>奖品图片（可选，上传或填写图片链接）</label>
+          <div class="prize-image-upload">
+            <div class="prize-image-preview" id="prizeImagePreview">
+              <span class="preview-placeholder">无图片</span>
+            </div>
+            <div class="prize-image-actions">
+              <input type="file" id="prizeImageFile" accept="image/*" style="display:none">
+              <button class="btn btn-cancel btn-sm" id="prizeImageUploadBtn">📁 上传图片</button>
+              <input type="text" id="prizeImageUrl" placeholder="或填写图片链接..." class="prize-url-input">
+              <button class="btn btn-cancel btn-sm" id="prizeImageClearBtn">清除</button>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>特殊类型</label>
+          <select id="prizeType">
+            <option value="normal">普通奖励</option>
+            <option value="refund">再来一次（返还积分）</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-cancel" id="prizeEditCancel">取消</button>
+        <button class="btn btn-confirm" id="prizeEditSave">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== 删除确认弹窗 ====== -->
+  <div class="modal-overlay" id="confirmModal" style="display:none">
+    <div class="confirm-box">
+      <p id="confirmText">确定删除这个任务吗？</p>
+      <div class="confirm-actions">
+        <button class="btn btn-cancel" id="confirmNo">取消</button>
+        <button class="btn btn-danger" id="confirmYes">删除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== 周计划管理弹窗 ====== -->
+  <div class="modal-overlay" id="weeklyModal" style="display:none">
+    <div class="modal weekly-modal">
+      <div class="modal-header">
+        <h3>♻️ 周计划管理</h3>
+        <button class="modal-close" id="weeklyModalClose">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="time-hint" id="weeklyTimeHint" style="display:none;margin-bottom:12px"></div>
+        <div class="weekly-list" id="weeklyList"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-cancel" id="weeklyModalCancel">关闭</button>
+        <button class="btn btn-confirm" id="weeklyAddBtn">+ 添加周计划</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== 周计划任务编辑弹窗 ====== -->
+  <div class="modal-overlay" id="weeklyTaskModal" style="display:none">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="weeklyTaskModalTitle">添加周计划</h3>
+        <button class="modal-close" id="weeklyTaskModalClose">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>计划标题</label>
+          <input type="text" id="weeklyTaskTitle" placeholder="输入计划标题..." maxlength="100">
+        </div>
+        <div class="form-group">
+          <label>备注（可选）</label>
+          <textarea id="weeklyTaskDesc" placeholder="补充说明..." rows="2" maxlength="200"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>目标周</label>
+            <select id="weeklyTaskTarget"></select>
+          </div>
+          <div class="form-group">
+            <label>优先级</label>
+            <select id="weeklyTaskPriority">
+              <option value="high">高</option>
+              <option value="medium" selected>中</option>
+              <option value="low">低</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>分类</label>
+            <select id="weeklyTaskCategory">
+              <option value="work">工作</option>
+              <option value="life">生活</option>
+              <option value="study">学习</option>
+              <option value="health">健康</option>
+              <option value="other">其他</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-cancel" id="weeklyTaskCancel">取消</button>
+        <button class="btn btn-confirm" id="weeklyTaskSave">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== 周计划删除确认弹窗 ====== -->
+  <div class="modal-overlay" id="weeklyConfirmModal" style="display:none">
+    <div class="confirm-box">
+      <p id="weeklyConfirmText">确定删除这个周计划吗？</p>
+      <div class="confirm-actions">
+        <button class="btn btn-cancel" id="weeklyConfirmNo">取消</button>
+        <button class="btn btn-danger" id="weeklyConfirmYes">删除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== 积分商城弹窗 ====== -->
+  <div class="modal-overlay" id="shopModal" style="display:none">
+    <div class="modal shop-modal">
+      <div class="modal-header">
+        <h3>🛒 积分商城</h3>
+        <div class="header-actions">
+          <button class="btn btn-sm" id="shopHistoryBtn">📋 兑换记录</button>
+          <button class="modal-close" id="shopModalClose">✕</button>
+        </div>
+      </div>
+      <div class="modal-body shop-body">
+        <div class="shop-points-bar">
+          <span>当前积分：</span>
+          <span class="shop-points-value" id="shopPointsValue">0</span>
+          <span class="coin-icon" style="width:18px;height:18px;font-size:11px;">✦</span>
+        </div>
+        <div class="shop-categories">
+          <button class="shop-category-btn active" data-category="theme">🎨 全局样式</button>
+          <button class="shop-category-btn" data-category="mascot">🐱 吉祥物皮肤</button>
+        </div>
+        <div class="shop-items-grid" id="shopItemsGrid"></div>
+      </div>
+    </div>
+
+    <!-- 兑换历史侧边面板 -->
+    <div class="shop-history-panel" id="shopHistoryPanel">
+      <div class="shop-history-header">
+        <h4>兑换记录</h4>
+        <button class="modal-close" id="shopHistoryClose">✕</button>
+      </div>
+      <div class="shop-history-list" id="shopHistoryList"></div>
+    </div>
+  </div>
+
+  <!-- ====== 商城兑换确认弹窗 ====== -->
+  <div class="modal-overlay" id="shopConfirmModal" style="display:none">
+    <div class="confirm-box">
+      <p id="shopConfirmText">确定兑换吗？</p>
+      <div class="confirm-actions">
+        <button class="btn btn-cancel" id="shopConfirmNo">取消</button>
+        <button class="btn btn-confirm btn-shop-confirm" id="shopConfirmYes">确认兑换</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== 兑换成功动画遮罩 ====== -->
+  <div class="redeem-success-overlay" id="redeemSuccessOverlay">
+    <div class="redeem-success-card" id="redeemSuccessCard"></div>
+  </div>
+
+  <!-- ====== 样式切换弹窗 ====== -->
+  <div class="modal-overlay" id="styleSwitcherModal" style="display:none">
+    <div class="modal style-switcher-modal">
+      <div class="modal-header">
+        <h3>🎨 样式切换</h3>
+        <button class="modal-close" id="styleSwitcherClose">✕</button>
+      </div>
+      <div class="style-switcher-tabs" id="styleSwitcherTabs">
+        <button class="style-switcher-tab active" data-tab="theme">🎨 全局样式</button>
+        <button class="style-switcher-tab" data-tab="skin">🐱 吉祥物皮肤</button>
+      </div>
+      <div class="style-switcher-body" id="styleSwitcherBody"></div>
+    </div>
+  </div>
+
+  <!-- ====== 提交完成凭证弹窗 ====== -->
+  <div class="modal-overlay" id="proofModal" style="display:none">
+    <div class="modal proof-modal">
+      <div class="modal-header">
+        <h3>📎 提交完成凭证</h3>
+        <button class="modal-close" id="proofModalClose">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="proof-task-name" id="proofTaskName"></p>
+        <div class="proof-tabs">
+          <button class="proof-tab active" data-tab="text">✏️ 文字说明</button>
+          <button class="proof-tab" data-tab="image">📷 上传图片</button>
+        </div>
+        <div class="proof-tab-content" id="proofTabText">
+          <textarea id="proofTextInput" class="proof-text-area" placeholder="描述一下任务完成情况..." rows="6"></textarea>
+        </div>
+        <div class="proof-tab-content" id="proofTabImage" style="display:none">
+          <div class="proof-upload-area" id="proofUploadArea">
+            <input type="file" id="proofImageInput" accept="image/*" style="display:none">
+            <div class="proof-upload-placeholder" id="proofUploadPlaceholder">
+              📷 点击上传图片
+            </div>
+            <img id="proofImagePreview" class="proof-image-preview" style="display:none" alt="预览">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-cancel" id="proofModalSkip">跳过</button>
+        <button class="btn btn-confirm" id="proofModalSubmit">提交并完成任务</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== 查看凭证弹窗 ====== -->
+  <div class="modal-overlay" id="proofViewModal" style="display:none">
+    <div class="modal proof-view-modal">
+      <div class="modal-header">
+        <h3>📎 完成凭证</h3>
+        <button class="modal-close" id="proofViewModalClose">✕</button>
+      </div>
+      <div class="modal-body" id="proofViewBody"></div>
+      <div class="modal-footer">
+        <button class="btn btn-cancel" id="proofViewModalClose2">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== 动物娘吉祥物 ====== -->
+  <div class="mascot-wrapper" id="mascotWrapper">
+    <button class="mascot-close-btn" id="mascotCloseBtn" title="隐藏吉祥物">✕</button>
+    <div class="mascot-speech" id="mascotSpeech"></div>
+    <div class="mascot-body" id="mascotBody" data-skin="default">
+      <!-- 光晕 -->
+      <div class="mascot-glow"></div>
+      <!-- 动物耳朵（左） -->
+      <div class="mascot-ear mascot-ear-left">
+        <div class="mascot-ear-inner"></div>
+      </div>
+      <!-- 动物耳朵（右） -->
+      <div class="mascot-ear mascot-ear-right">
+        <div class="mascot-ear-inner"></div>
+      </div>
+      <!-- 尾巴 -->
+      <div class="mascot-tail">
+        <div class="mascot-tail-tip"></div>
+      </div>
+      <!-- 身体 -->
+      <div class="mascot-belly"></div>
+      <!-- 头部区域 -->
+      <div class="mascot-head">
+        <!-- 头套/帽子 -->
+        <div class="mascot-hood">
+          <!-- 刘海 -->
+          <div class="mascot-bangs">
+            <div class="mascot-bang mascot-bang-center"></div>
+            <div class="mascot-bang mascot-bang-left"></div>
+            <div class="mascot-bang mascot-bang-right"></div>
+          </div>
+          <!-- 脸部 -->
+          <div class="mascot-face">
+            <!-- 左眼 -->
+            <div class="mascot-eye mascot-eye-left">
+              <div class="mascot-pupil" id="mascotPupilLeft">
+                <div class="mascot-eye-shine"></div>
+                <div class="mascot-eye-shine-small"></div>
+              </div>
+            </div>
+            <!-- 右眼 -->
+            <div class="mascot-eye mascot-eye-right">
+              <div class="mascot-pupil" id="mascotPupilRight">
+                <div class="mascot-eye-shine"></div>
+                <div class="mascot-eye-shine-small"></div>
+              </div>
+            </div>
+            <!-- 腮红 -->
+            <div class="mascot-blush mascot-blush-left"></div>
+            <div class="mascot-blush mascot-blush-right"></div>
+            <!-- 鼻子/鸟喙 -->
+            <div class="mascot-nose"></div>
+            <!-- 嘴巴 -->
+            <div class="mascot-mouth" id="mascotMouth"></div>
+            <!-- 胡须/面纹 -->
+            <div class="mascot-whiskers">
+              <div class="mascot-whisker whisker-l1"></div>
+              <div class="mascot-whisker whisker-l2"></div>
+              <div class="mascot-whisker whisker-r1"></div>
+              <div class="mascot-whisker whisker-r2"></div>
+            </div>
+          </div>
+        </div>
+        <!-- 项圈/领饰 -->
+        <div class="mascot-collar">
+          <div class="mascot-collar-band"></div>
+          <div class="mascot-collar-buckle"></div>
+        </div>
+      </div>
+      <!-- 脚丫 -->
+      <div class="mascot-feet">
+        <div class="mascot-foot mascot-foot-left"></div>
+        <div class="mascot-foot mascot-foot-right"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== Toast 提示 ====== -->
+  <div class="toast" id="toast" style="display:none"></div>
+
+  <!-- ====== 脚本 ====== -->
+  <script src="js/event-bus.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/demo.js"></script>
+  <script src="js/gamification.js"></script>
+  <script src="js/calendar.js"></script>
+  <script src="js/stats.js"></script>
+  <!-- test-data-generator.js 是控制台工具，不在页面自动加载 -->
+  <script src="js/tasks_main.js"></script>
+  <script src="js/shop.js"></script>
+  <script src="js/mascot.js"></script>
+  <script src="js/style-switcher.js"></script>
+  <script src="js/shortcuts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
